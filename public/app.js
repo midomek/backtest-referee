@@ -63,9 +63,15 @@ function renderFreeze(proof) {
     <div><p class="label">Rule fingerprint (sha-256 of the canonical rule)</p><div class="hash">${r.ruleHash}</div></div>
     <p class="muted small" style="margin:0">${esc(r.description)}<br>Frozen ${new Date(r.registeredAt).toLocaleString()} · variant ${r.variantNumber} of this idea${r.alreadyRegistered ? ' · <b>already frozen earlier</b>' : ''}</p>
     ${fam?.warning ? `<div class="warnbox">⚠ ${esc(fam.warning)}</div>` : ''}
-    <div><p class="label">On-chain proof</p><div class="proof" id="proof">${r.solana || proof ? `<span class="ok">✓ memo verified on Solana</span> <a href="https://solscan.io/tx/${(r.solana || proof).signature}" target="_blank" rel="noopener">view transaction ↗</a>` : `<button id="sign" class="btn">Write fingerprint to Solana (Phantom)</button><span class="muted small">costs ~0.000005 SOL · memo: <code>${esc(r.memo)}</code></span>`}</div></div>
+    <div><p class="label">On-chain proof</p><div class="proof" id="proof">${(() => { const p = r.solana || proof; if (p) { const dev = p.cluster === 'devnet'; return `<span class="ok">✓ memo verified on Solana ${dev ? 'devnet' : 'mainnet'}</span> <a href="https://solscan.io/tx/${p.signature}${dev ? '?cluster=devnet' : ''}" target="_blank" rel="noopener">view transaction ↗</a>`; }
+      return `<button id="sign" class="btn">Write to Solana mainnet (Phantom)</button><button id="dev" class="btn ghost">Write to Solana devnet (no wallet needed)</button><span class="muted small">memo: <code>${esc(r.memo)}</code></span>`; })()}</div></div>
     <div><button id="run" class="btn big">Run the referee →</button> <span class="muted small">Freezing first means nobody — you included — can quietly change the rule after seeing the result.</span></div>`;
   $('#sign')?.addEventListener('click', signMemo);
+  $('#dev')?.addEventListener('click', async () => {
+    $('#proof').innerHTML = '<span class="spin"></span>writing the fingerprint to Solana devnet…';
+    try { const v = await api('/api/anchor', { ruleHash: r.ruleHash }); current.reg.solana = { signature: v.signature, cluster: 'devnet' }; renderFreeze(current.reg.solana); loadRules(); }
+    catch (e) { $('#proof').innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
+  });
   $('#run').onclick = runTest;
 }
 const provider = () => window.phantom?.solana || (window.solana?.isPhantom ? window.solana : null);
@@ -101,7 +107,7 @@ function renderReport(res) {
   const reg = res.registration;
   $('#report').className = 'card';
   $('#report').innerHTML = `
-    <div class="banner ${v.verdict}"><div class="v">${v.verdict}</div><div><b>${esc(v.summary)}</b><div class="muted small">${esc(reg.description)}</div><div class="muted small">Frozen ${new Date(reg.registeredAt).toLocaleString()} · ${reg.solana ? `<a href="https://solscan.io/tx/${reg.solana.signature}" target="_blank" rel="noopener">on-chain proof ↗</a>` : 'local registration only'} · design period ${d(res.range.from)} → ${d(res.range.cut)}, test ${d(res.range.cut)} → ${d(res.range.to)}</div></div></div>
+    <div class="banner ${v.verdict}"><div class="v">${v.verdict}</div><div><b>${esc(v.summary)}</b><div class="muted small">${esc(reg.description)}</div><div class="muted small">Frozen ${new Date(reg.registeredAt).toLocaleString()} · ${reg.solana ? `<a href="https://solscan.io/tx/${reg.solana.signature}${reg.solana.cluster === 'devnet' ? '?cluster=devnet' : ''}" target="_blank" rel="noopener">on-chain proof ↗</a>` : 'local registration only'} · design period ${d(res.range.from)} → ${d(res.range.cut)}, test ${d(res.range.cut)} → ${d(res.range.to)}</div></div></div>
     <ul class="checks">${v.checks.map((c) => `<li class="${c.ok ? 'ok' : ''}">${esc(c.text)}</li>`).join('')}</ul>
     <div class="pcards">${pc('Design period (in-sample)', 'discovery')}${pc('Test, first half', 'test-1')}${pc('Test, second half', 'test-2')}</div>
     <div class="grid2"><div><p class="label">Cumulative net return of the rule's trades</p><div class="cv" style="height:220px"><canvas id="cum"></canvas></div></div><div><p class="label">Distribution of net trade returns (test period)</p><div class="cv" style="height:220px"><canvas id="dist"></canvas></div></div></div>

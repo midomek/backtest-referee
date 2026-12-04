@@ -49,6 +49,7 @@ Testing an unregistered rule is refused.
 ```bash
 node src/cli.js example > rule.json
 node src/cli.js register rule.json
+node src/cli.js anchor <hash prefix>     # optional: write the fingerprint to Solana devnet
 node src/cli.js test <hash prefix>
 node src/cli.js list
 ```
@@ -85,7 +86,11 @@ Responses are cached on disk (`.cache/`), so a verdict can be reproduced exactly
 
 ## How Solana is used
 
-- **On-chain pre-registration:** the web app builds a Memo-program transaction with `BTREF1 <ruleHash>` and the user signs it with Phantom (about 0.000005 SOL). The server verifies the memo through Solana RPC (`getTransaction`) and records the block time.
+- **On-chain pre-registration:** a Memo-program transaction carrying `BTREF1 <ruleHash>` is written to Solana. Two ways:
+  - **mainnet, with your own wallet:** the web app builds the transaction and you sign it in Phantom (about 0.000005 SOL);
+  - **devnet, no wallet needed:** the server (or `node src/cli.js anchor <hash>`) signs with a local keypair that is created on first use and git-ignored. Fund it once with free test SOL at https://faucet.solana.com (network: Devnet). Example: [a frozen rule on devnet](https://solscan.io/tx/5RS4SpaU7xhTxyeoFhijUg2wmsBYyYgrnp2DoyubTy1ppzzPWQbGx3LeauNPqvij3uXd9fpnP6y6iRLiSLA59Tm8?cluster=devnet).
+
+  Either way the server verifies the memo through Solana RPC (`getTransaction`) and records the block time, so anyone can check that the rule existed before its test.
 - **Solana markets:** any SPL token can be tested through its Coingecko onchain pool data.
 
 ## What the verdict looks like
@@ -110,6 +115,7 @@ src/registry.js      pre-registration registry, variant counting, overfitting wa
 src/engine.js        backtest engine, background, fixed verdict rules
 src/data.js          Coingecko price series (coins, categories, Solana pools)
 src/solana.js        on-chain memo verification
+src/anchor.js        memo transactions from a local keypair (no dependencies: node:crypto ed25519)
 src/cg.js            Coingecko client (key handling, rate limit, disk cache)
 public/              web UI (vanilla JS, Chart.js, @solana/web3.js)
 ```

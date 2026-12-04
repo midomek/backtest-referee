@@ -31,6 +31,19 @@ http.createServer(async (req, res) => {
       if (!v.ok) return json(res, 400, { error: v.reason });
       attachSolana(b.ruleHash, { signature: b.signature, cluster: b.cluster, signer: v.signer }); return json(res, 200, v);
     }
+    if (url.pathname === '/api/anchor' && req.method === 'POST') {
+      // server-side anchoring with the local devnet keypair (no browser wallet needed); mainnet only via the user's own wallet
+      const { ruleHash } = await body(req);
+      if (!all().some((r) => r.ruleHash === ruleHash)) return json(res, 400, { error: 'unknown rule' });
+      const { anchorMemo } = await import('./src/anchor.js');
+      const tx = await anchorMemo(memoText(ruleHash), { cluster: 'devnet' });
+      for (let i = 0; i < 10; i++) {
+        const v = await verifyMemo(tx.signature, ruleHash, 'devnet');
+        if (v.ok) { attachSolana(ruleHash, { signature: tx.signature, cluster: 'devnet', signer: v.signer }); return json(res, 200, { ...v, signature: tx.signature, cluster: 'devnet' }); }
+        await new Promise((r) => setTimeout(r, 2000));
+      }
+      return json(res, 202, { signature: tx.signature, note: 'sent, verification pending' });
+    }
     if (url.pathname === '/api/test' && req.method === 'POST') {
       const { ruleHash } = await body(req);
       const reg = all().find((r) => r.ruleHash === ruleHash);
