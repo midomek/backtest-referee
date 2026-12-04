@@ -1,0 +1,8 @@
+# secrets - never commit
+.env
+*.key
+coingecko.txt
+# local caches and generated data
+.cache/
+node_modules/
+data/*.jsonl

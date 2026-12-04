@@ -1,0 +1,23 @@
+{
+  "name": "Buy SOL after a 4-sigma hourly drop",
+  "universe": [
+    {
+      "coin": "solana"
+    }
+  ],
+  "interval": "hour",
+  "signal": {
+    "type": "drop_sigma",
+    "lookback": 1,
+    "sigma": 4
+  },
+  "exit": {
+    "hold": 24,
+    "stop": null,
+    "take": null
+  },
+  "cost": 0.004,
+  "split": {
+    "discovery": 0.6
+  }
+}

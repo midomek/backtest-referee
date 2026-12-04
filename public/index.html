@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backtest Referee — freeze the rule, then test it</title>
+<meta name="description" content="An AI-agent-ready referee for trading backtests: freeze your rule on Solana before testing, then get an honest verdict on Coingecko data.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="glow"></div>
+<nav class="nav wrap">
+  <a class="brand" href="#"><span class="whistle">◆</span>Backtest&nbsp;Referee</a>
+  <div class="navlinks"><a href="#build">Build</a><a href="#freeze">Freeze</a><a href="#verdict">Verdict</a><a href="#registry">Registry</a><a href="#agents">For agents</a></div>
+  <div class="navright"><button id="theme" class="iconbtn" title="Toggle theme">◐</button><button id="connect" class="btn">Connect<span class="hide-sm">&nbsp;Phantom</span></button></div>
+</nav>
+
+<header class="hero wrap">
+  <p class="eyebrow">AI agents · Coingecko data · Solana</p>
+  <h1>Most backtests lie.<br><em>This one is refereed.</em></h1>
+  <p class="lead">Write a trading rule in plain terms. Freeze it on Solana <b>before</b> you see a single result. Then the referee tests it on data it wasn't designed on, with costs, a control and fixed pass rules — and tells you if you've been tuning until something looked good.</p>
+  <ol class="steps">
+    <li><span>1</span><div><b>Write the rule</b><p>Assets, signal, exit, cost.</p></div></li>
+    <li><span>2</span><div><b>Freeze it on-chain</b><p>Its hash goes into a Solana memo.</p></div></li>
+    <li><span>3</span><div><b>Get the verdict</b><p>PASS, FAIL or INCONCLUSIVE — with every check shown.</p></div></li>
+  </ol>
+</header>
+
+<main class="wrap">
+  <section id="build">
+    <div class="shead"><div><p class="eyebrow">Step 1</p><h2>Write the rule</h2></div><button id="loadExample" class="btn ghost small">Load example</button></div>
+    <div class="builder">
+      <form id="form" class="card form" autocomplete="off">
+        <label>Name<input name="name" placeholder="e.g. Buy SOL after a panic hour"></label>
+        <label>Assets <span class="muted small">Coingecko ids (solana, bitcoin, jupiter-exchange-solana) or Solana token addresses, comma separated</span>
+          <input name="assets" placeholder="solana, bitcoin"></label>
+        <div class="presets" id="presets"></div>
+        <div class="row">
+          <label>Bars<select name="interval"><option value="hour">hourly</option><option value="day">daily</option></select></label>
+          <label>Signal<select name="type" id="sigtype"></select></label>
+        </div>
+        <div class="row" id="sigparams"></div>
+        <div class="row">
+          <label>Hold (bars)<input name="hold" type="number" min="1" value="24"></label>
+          <label>Stop loss %<input name="stop" type="number" step="0.1" placeholder="none"></label>
+          <label>Take profit %<input name="take" type="number" step="0.1" placeholder="none"></label>
+        </div>
+        <div class="row">
+          <label>Round-trip cost %<input name="cost" type="number" step="0.05" value="0.4"></label>
+          <label>Design share of history<select name="discovery"><option value="0.5">50% design · 50% test</option><option value="0.6" selected>60% design · 40% test</option><option value="0.7">70% design · 30% test</option></select></label>
+        </div>
+      </form>
+      <div class="card preview">
+        <p class="label">The rule, in plain English</p>
+        <p id="plain" class="plain">…</p>
+        <p class="label">What gets frozen</p>
+        <pre id="json" class="json"></pre>
+        <button id="register" class="btn big full">Freeze this rule →</button>
+        <p class="muted small">After freezing, the rule can't be edited — only replaced by a new variant, which the referee counts.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="freeze">
+    <div class="shead"><div><p class="eyebrow">Step 2</p><h2>Freeze it on Solana</h2></div></div>
+    <div id="freezebox" class="card freezebox empty">Freeze a rule above to get its fingerprint.</div>
+  </section>
+
+  <section id="verdict">
+    <div class="shead"><div><p class="eyebrow">Step 3</p><h2>The verdict</h2></div><p class="muted small" id="verdictinfo"></p></div>
+    <div id="report" class="empty card">Run a test on a frozen rule to see the verdict.</div>
+  </section>
+
+  <section id="registry">
+    <div class="shead"><div><p class="eyebrow">Every rule ever frozen here</p><h2>Registry</h2></div><p class="muted small">Variants of the same idea are grouped: the more you tune, the less a PASS means.</p></div>
+    <div id="rules" class="rules"></div>
+  </section>
+
+  <section id="agents">
+    <div class="shead"><div><p class="eyebrow">For AI agents</p><h2>Plug the referee into your assistant</h2></div></div>
+    <div class="grid2">
+      <div class="card"><p class="label">Claude Code (MCP)</p><pre class="code">claude mcp add backtest-referee -- node /path/to/backtest-referee/mcp.js</pre>
+        <p class="muted small">Then ask: <i>“Test whether buying SOL after a 4-sigma hourly drop and holding a day has an edge.”</i> The agent calls <code>rule_language</code> → <code>register_rule</code> → <code>run_test</code> and answers with the referee's numbers, not its own.</p></div>
+      <div class="card"><p class="label">Tools</p><ul class="tools">
+        <li><code>rule_language</code> format, signals, pass rules</li>
+        <li><code>register_rule</code> freeze → hash + memo text</li>
+        <li><code>attach_onchain_proof</code> verify the Solana memo</li>
+        <li><code>run_test</code> honest backtest + verdict</li>
+        <li><code>list_rules</code> registry and variant counts</li></ul></div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap foot"><span>Built for the Coingecko <b>Long Tail</b> hackathon on Solana · AI Agents track.</span><span>Prices: <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">Coingecko API</a> · proofs: Solana Memo program · <a href="https://github.com/midomek/backtest-referee" target="_blank" rel="noopener">source</a> <span id="keymode"></span></span></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/@solana/web3.js@1.98.0/lib/index.iife.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

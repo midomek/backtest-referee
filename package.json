@@ -1,0 +1,11 @@
+{
+  "name": "backtest-referee",
+  "version": "0.1.0",
+  "description": "A referee for trading backtests: freeze the rule on Solana first, then get an honest verdict on Coingecko data. Web app + MCP server for AI agents.",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "bin": { "backtest-referee-mcp": "mcp.js" },
+  "scripts": { "start": "node server.js", "mcp": "node mcp.js", "cli": "node src/cli.js" },
+  "license": "MIT"
+}
