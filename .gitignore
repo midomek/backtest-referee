@@ -6,3 +6,4 @@ coingecko.txt
 .cache/
 node_modules/
 data/*.jsonl
+data/anchor-keypair-*.json

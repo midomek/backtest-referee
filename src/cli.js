@@ -23,6 +23,20 @@ else if (cmd === 'register') {
   console.log(`\nVERDICT: ${res.verdict.verdict} — ${res.verdict.summary}`);
   for (const c of res.verdict.checks) console.log(`  ${c.ok ? '✓' : '✗'} ${c.text}`);
   if (ctx?.warning) console.log(`\n⚠ ${ctx.warning}`);
+} else if (cmd === 'anchor') {
+  const { anchorMemo } = await import('./anchor.js');
+  const { verifyMemo } = await import('./solana.js');
+  const { attachSolana, memoText } = await import('./registry.js');
+  const cluster = (process.argv.find((a) => a.startsWith('--cluster=')) || '--cluster=devnet').split('=')[1];
+  const reg = all().find((r) => r.ruleHash.startsWith(arg || '#'));
+  if (!reg) { console.log('register the rule first'); process.exit(1); }
+  const tx = await anchorMemo(memoText(reg.ruleHash), { cluster, log: (m) => console.error('  ' + m) });
+  for (let i = 0; i < 10; i++) {
+    const v = await verifyMemo(tx.signature, reg.ruleHash, cluster);
+    if (v.ok) { attachSolana(reg.ruleHash, { signature: tx.signature, cluster, signer: v.signer }); console.log(`anchored on ${cluster} at ${v.blockTime}: ${v.explorer}`); process.exit(0); }
+    await new Promise((r) => setTimeout(r, 2000));
+  }
+  console.log(`sent ${tx.signature} but could not verify yet; retry: node src/cli.js anchor ${arg} --cluster=${cluster}`);
 } else if (cmd === 'list') {
   for (const r of all()) console.log(`${r.ruleHash.slice(0, 12)} v${r.variantNumber} ${r.solana ? 'on-chain' : 'local  '} ${r.tests.map((t) => t.verdict).join(',') || 'untested'} | ${r.description}`);
 } else console.log('usage: node src/cli.js example | register <rule.json> | test <hash-prefix> | list');
