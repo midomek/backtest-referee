@@ -2,6 +2,8 @@
 
 **Most backtests lie: the rule gets tuned until the chart looks good. Backtest Referee makes you freeze the rule on Solana *before* you see a result, then tests it on Coingecko data it wasn't designed on and gives a PASS / FAIL / INCONCLUSIVE verdict with every check shown.**
 
+**Demo video:** https://youtu.be/EQZNkwkcnXY
+
 Track: *Long Tail — AI Agents with Coingecko Data*. It works as an **MCP server for AI assistants** (Claude Code, Cursor, any MCP client) and as a **web app** for people.
 
 ## Why
