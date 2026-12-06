@@ -6,6 +6,15 @@
 
 Track: *Long Tail — AI Agents with Coingecko Data*. It works as an **MCP server for AI assistants** (Claude Code, Cursor, any MCP client) and as a **web app** for people.
 
+## Screenshots
+
+| | |
+|---|---|
+| ![Home](docs/1-home.jpg) | ![Rule frozen on Solana](docs/2-freeze-on-solana.jpg) |
+| **1.** Write the rule, freeze it, get the verdict | **2.** The rule's sha-256 fingerprint, verified in a Solana memo |
+| ![Verdict](docs/3-verdict.jpg) | ![Report](docs/4-report.jpg) |
+| **3.** The verdict with every fixed check shown | **4.** Design period vs two test halves, vs buying at any bar (data: Coingecko API) |
+
 ## Why
 
 An AI agent asked "does this strategy work?" will happily backtest it, tweak it, and report the best-looking variant. That number is noise. The referee is the missing guardrail:
